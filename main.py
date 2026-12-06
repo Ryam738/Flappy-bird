@@ -16,6 +16,7 @@ counter = 0
 score = 0
 key_press = False
 game_end = False
+keys = pygame.key.get_pressed()
 
 class Bird(pygame.sprite.Sprite):
     def __init__(self):
@@ -64,7 +65,7 @@ def start_screen():
     font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
     font2 = pygame.font.Font("PressStart2P-Regular.ttf", 20)
     text = font.render(f"Flappy Bird", True, (0, 0, 0))
-    text2 = font2.render(f"press any key to play", True, (0, 0, 0))
+    text2 = font2.render(f"press Enter to play", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
     text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 100))
     screen.blit(text, text_rect)
@@ -72,15 +73,18 @@ def start_screen():
     pygame.display.flip()
 
 def game_over_screen():
-    font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
+    font = pygame.font.Font("PressStart2P-Regular.ttf", 70)
     font2 = pygame.font.Font("PressStart2P-Regular.ttf", 25)
     text = font.render(f"GAME OVER", True, (0, 0, 0))
     text2 = font2.render(f"score: {score}", True, (0, 0, 0))
-    text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 20))
-    text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 80))
+    text3 = font2.render(f"press Enter to play again", True, (0, 0, 0))
+    text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30))
+    text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 60))
+    text3_rect = text3.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 110))
     pygame.draw.rect(screen,(255,182,34), ((SCREEN_WIDTH/2 - 350, SCREEN_HEIGHT/2 - 200),(700, 400)))
     screen.blit(text, text_rect)
     screen.blit(text2, text2_rect)
+    screen.blit(text3, text3_rect)
     pygame.display.flip()
 
 
@@ -93,6 +97,7 @@ def game_loop():
     player = Bird()
     pipes = []
     score = 0
+    player.jump()
     while running:
         if game_end:
             break
@@ -123,14 +128,15 @@ def game_loop():
         clock.tick(60)
 
 def main():
-    global key_press, running, game_end
+    global key_press, running, game_end, keys
     restart = False
     while key_press == False:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                sys.exit()
             if event.type == pygame.KEYDOWN:
-                key_press = True
+                if event.key == pygame.K_RETURN:
+                    key_press = True
         start_screen()
     while True:
         restart = False
@@ -141,9 +147,9 @@ def main():
                 if event.type == pygame.QUIT:
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
-                    print('keydown')
-                    restart = True
-                    game_end = False
+                    if event.key == pygame.K_RETURN:
+                        restart = True
+                        game_end = False
             game_over_screen()
 
 main()
