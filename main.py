@@ -2,7 +2,7 @@ import pygame
 from constants import *
 import sys
 import random
-
+import string
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -17,6 +17,7 @@ score = 0
 key_press = False
 game_end = False
 keys = pygame.key.get_pressed()
+letters = list(string.ascii_uppercase)
 
 class Bird(pygame.sprite.Sprite):
     def __init__(self):
@@ -94,10 +95,15 @@ def game_loop():
     global key_press
     global score
     global game_end
+    global letters
     player = Bird()
     pipes = []
     score = 0
     player.jump()
+    letter = random.choice(letters)
+    font = pygame.font.Font("PressStart2P-Regular.ttf", 80)
+    text = font.render(f"{letter}", True, (0, 0, 0))
+    text_rect = text.get_rect(center=(SCREEN_WIDTH/2,120))
     while running:
         if game_end:
             break
@@ -105,9 +111,12 @@ def game_loop():
             if event.type == pygame.QUIT:
                 sys.exit()
             if event.type == pygame.KEYDOWN:
-                key_press = True
-                game_end = False
-                player.jump()
+                key_name = pygame.key.name(event.key)
+                if key_name == letter.lower():
+                    player.jump()
+                    letter = random.choice(letters)
+                    text = font.render(f"{letter}", True, (0, 0, 0))
+                    text_rect = text.get_rect(center=(random.randint(50, SCREEN_WIDTH - 50),random.randint(120, SCREEN_HEIGHT-120)))
         screen.fill((0, 187, 255))
         player.update()
         screen.blit(player.image, player.rectangle)
@@ -120,9 +129,10 @@ def game_loop():
             if pipe.x_location <= 80 and pipe.past_bird == False:
                 pipe.past_bird = True
                 score += 1
+        screen.blit(text, text_rect)
         pygame.display.flip()
         counter += 1
-        if counter >= 100:
+        if counter >= between:
             pipes.append(Pipe())
             counter = 0
         clock.tick(60)
