@@ -12,27 +12,27 @@ running = True
 fps = clock.tick(60)
 bird_image = pygame.image.load('flappy bird - bird.png').convert_alpha()
 pipe_image = pygame.image.load('flappy bird - pipe.png').convert_alpha()
-gravity = 0.25
-jump_strength = -7
 counter = 0
+score = 0
 key_press = False
+game_end = False
 
 class Bird(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
         self.image = pygame.transform.scale(bird_image, (40, 30))
-        self.rectangle = self.image.get_rect(center = (80, SCREEN_HEIGHT/2))
+        self.rectangle = self.image.get_rect(center = (bird_x_loc, SCREEN_HEIGHT/2))
         self.velocity = 0
 
     def update(self):
-        global running
+        global running, game_end
         self.velocity += gravity
         self.rectangle.y += self.velocity
         if self.rectangle.top < 0:
-            running = False
+            game_end = True
             self.rectangle.top = 0
         if self.rectangle.bottom > SCREEN_HEIGHT:
-            running = False
+            game_end = True
 
 
     def jump(self):
@@ -43,22 +43,23 @@ class Pipe(pygame.sprite.Sprite):
         self.width = 125
         self.height = random.randrange(200, 400)
         self.x_location = SCREEN_WIDTH
-        self.gap = 160
+        self.gap = gap
         self.bottom_rect = pygame.Rect(self.x_location, SCREEN_HEIGHT - self.height, self.width, self.height)
         self.top_rect = pygame.Rect(self.x_location, 0, self.width, SCREEN_HEIGHT - self.height - self.gap)
+        self.past_bird = False
+        self.color = (random.randint(95, 130),random.randint(120, 225),random.randint(40, 75))
         #self.bottom_image = pygame.transform.scale(pipe_image, (self.width, self.height))
         #self.top_image = pygame.transform.scale(pygame.transform.flip(pipe_image, True, False), (self.width, SCREEN_HEIGHT - self.height - self.gap))
 
 
     def update(self):
         self.x_location -= 3
-        pygame.draw.rect(screen, 'green', self.bottom_rect)
-        pygame.draw.rect(screen, 'green', self.top_rect)
+        pygame.draw.rect(screen, self.color, self.bottom_rect)
+        pygame.draw.rect(screen, self.color, self.top_rect)
         self.top_rect.x = self.x_location
         self.bottom_rect.x = self.x_location
 
 def start_screen():
-    global key_press
     screen.fill((0, 187, 255))
     font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
     font2 = pygame.font.Font("PressStart2P-Regular.ttf", 20)
@@ -70,25 +71,38 @@ def start_screen():
     screen.blit(text2, text2_rect)
     pygame.display.flip()
 
+def game_over_screen():
+    font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
+    font2 = pygame.font.Font("PressStart2P-Regular.ttf", 25)
+    text = font.render(f"GAME OVER", True, (0, 0, 0))
+    text2 = font2.render(f"score: {score}", True, (0, 0, 0))
+    text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 20))
+    text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 80))
+    pygame.draw.rect(screen,(255,182,34), ((SCREEN_WIDTH/2 - 350, SCREEN_HEIGHT/2 - 200),(700, 400)))
+    screen.blit(text, text_rect)
+    screen.blit(text2, text2_rect)
+    pygame.display.flip()
 
 
-
-def main():
+def game_loop():
     global running
     global counter
     global key_press
+    global score
+    global game_end
     player = Bird()
-    pipes = [Pipe()]
+    pipes = []
+    score = 0
     while running:
+        if game_end:
+            break
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                sys.exit()
             if event.type == pygame.KEYDOWN:
                 key_press = True
+                game_end = False
                 player.jump()
-        if not key_press:
-            start_screen()
-            continue
         screen.fill((0, 187, 255))
         player.update()
         screen.blit(player.image, player.rectangle)
@@ -97,12 +111,39 @@ def main():
             if pipe.x_location < 0 - pipe.width:
                 pipes.remove(pipe)
             if pipe.top_rect.colliderect(player.rectangle) or pipe.bottom_rect.colliderect(player.rectangle):
-                sys.exit()
+                game_end = True
+            if pipe.x_location <= 80 and pipe.past_bird == False:
+                pipe.past_bird = True
+                score += 1
         pygame.display.flip()
         counter += 1
         if counter >= 100:
             pipes.append(Pipe())
             counter = 0
         clock.tick(60)
+
+def main():
+    global key_press, running, game_end
+    restart = False
+    while key_press == False:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                key_press = True
+        start_screen()
+    while True:
+        restart = False
+        key_press = False
+        game_loop()
+        while restart == False:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    sys.exit()
+                if event.type == pygame.KEYDOWN:
+                    print('keydown')
+                    restart = True
+                    game_end = False
+            game_over_screen()
 
 main()

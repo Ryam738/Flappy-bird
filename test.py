@@ -47,17 +47,15 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-        screen.fill((0, 187, 255))
         font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
-        font2 = pygame.font.Font("PressStart2P-Regular.ttf", 20)
-        text = font.render(f"Flappy Bird", True, (0, 0, 0))
-        text2 = font2.render(f"press any key to play", True, (0, 0, 0))
-        text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
-        text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 100))
+        font2 = pygame.font.Font("PressStart2P-Regular.ttf", 25)
+        text = font.render(f"GAME OVER", True, (0, 0, 0))
+        text2 = font2.render(f"high score:", True, (0, 0, 0))
+        text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 20))
+        text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 80))
+        pygame.draw.rect(screen,(255,182,34), ((SCREEN_WIDTH/2 - 350, SCREEN_HEIGHT/2 - 200),(700, 400)))
         screen.blit(text, text_rect)
         screen.blit(text2, text2_rect)
         pygame.display.flip()
-        clock.tick(60)
-
 
 main()
