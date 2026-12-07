@@ -11,7 +11,6 @@ clock = pygame.time.Clock()
 running = True
 fps = clock.tick(60)
 bird_image = pygame.image.load('flappy bird - bird.png').convert_alpha()
-pipe_image = pygame.image.load('flappy bird - pipe.png').convert_alpha()
 counter = 0
 score = 0
 key_press = False
@@ -115,7 +114,7 @@ def game_loop():
                 if key_name == letter.lower():
                     player.jump()
                     letter = random.choice(letters)
-                    text = font.render(f"{letter}", True, (0, 0, 0))
+                    text = font.render(f"{letter}", False, (0, 0, 0))
                     text_rect = text.get_rect(center=(random.randint(50, SCREEN_WIDTH - 50),random.randint(120, SCREEN_HEIGHT-120)))
         screen.fill((0, 187, 255))
         player.update()
