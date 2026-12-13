@@ -3,20 +3,29 @@ from constants import *
 import sys
 import random
 import string
+from pathlib import Path
+import os
 
 pygame.init()
+
+def resource_path(filename):
+    if hasattr(sys, "_MEIPASS"):
+        return os.path.join(sys._MEIPASS, filename)
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
+
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Flappy Bird')
 clock = pygame.time.Clock()
 running = True
 fps = clock.tick(60)
-bird_image = pygame.image.load('flappy bird - bird.png').convert_alpha()
+bird_image = pygame.image.load(str(resource_path("flappy bird - bird.png"))).convert_alpha()
 counter = 0
 score = 0
 key_press = False
 game_end = False
 keys = pygame.key.get_pressed()
 letters = list(string.ascii_uppercase)
+
 
 class Bird(pygame.sprite.Sprite):
     def __init__(self):
@@ -62,8 +71,8 @@ class Pipe(pygame.sprite.Sprite):
 
 def start_screen():
     screen.fill((0, 187, 255))
-    font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
-    font2 = pygame.font.Font("PressStart2P-Regular.ttf", 20)
+    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 50)
+    font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 20)
     text = font.render(f"Flappy Bird", True, (0, 0, 0))
     text2 = font2.render(f"press Enter to play", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
@@ -73,8 +82,8 @@ def start_screen():
     pygame.display.flip()
 
 def game_over_screen():
-    font = pygame.font.Font("PressStart2P-Regular.ttf", 70)
-    font2 = pygame.font.Font("PressStart2P-Regular.ttf", 25)
+    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 70)
+    font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 25)
     text = font.render(f"GAME OVER", True, (0, 0, 0))
     text2 = font2.render(f"score: {score}", True, (0, 0, 0))
     text3 = font2.render(f"press Enter to play again", True, (0, 0, 0))
@@ -100,7 +109,7 @@ def game_loop():
     score = 0
     player.jump()
     letter = random.choice(letters)
-    font = pygame.font.Font("PressStart2P-Regular.ttf", 80)
+    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 80)
     text = font.render(f"{letter}", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH/2,120))
     while running:
