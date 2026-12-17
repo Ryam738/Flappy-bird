@@ -1,13 +1,25 @@
 import pygame
 import random
 from constants import *
+import string, sys
+from pathlib import Path
+import os
+
+
+def resource_path(filename):
+    if hasattr(sys, "_MEIPASS"):
+        return os.path.join(sys._MEIPASS, filename)
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
 
 running = True
+os.environ["SDL_AUDIODRIVER"] = "pulse"
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.init()
+pygame.mixer.init()
 clock = pygame.time.Clock()
 counter = 0
-pipe_image = pygame.image.load('flappy bird - pipe.png').convert_alpha()
+pygame.mixer.music.load(resource_path('game_music.mp3'))
+
 
 def rectangle_draw_locations():
     width = 30
@@ -42,11 +54,14 @@ class Moving_Rectangle(pygame.sprite.Sprite):
 
 
 def main():
-    global running
+    global running, music
+    pygame.mixer.music.play(-1)
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            if event.type == pygame.KEYDOWN:
+                pygame.mixer.music.stop()
         font = pygame.font.Font("PressStart2P-Regular.ttf", 50)
         font2 = pygame.font.Font("PressStart2P-Regular.ttf", 25)
         text = font.render(f"GAME OVER", True, (0, 0, 0))

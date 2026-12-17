@@ -16,15 +16,19 @@ def resource_path(filename):
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Flappy Bird')
 clock = pygame.time.Clock()
+os.environ["SDL_AUDIODRIVER"] = "pulse"
 running = True
 fps = clock.tick(60)
 bird_image = pygame.image.load(str(resource_path("flappy bird - bird.png"))).convert_alpha()
+music = pygame.mixer.music.load(resource_path('game_music.mp3'))
 counter = 0
 score = 0
 key_press = False
 game_end = False
 keys = pygame.key.get_pressed()
 letters = list(string.ascii_uppercase)
+pygame.mixer.music.load(resource_path('game_music.mp3'))
+
 
 
 class Bird(pygame.sprite.Sprite):
@@ -82,6 +86,7 @@ def start_screen():
     pygame.display.flip()
 
 def game_over_screen():
+    pygame.mixer.stop()
     font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 70)
     font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 25)
     text = font.render(f"GAME OVER", True, (0, 0, 0))
@@ -96,7 +101,6 @@ def game_over_screen():
     screen.blit(text3, text3_rect)
     pygame.display.flip()
 
-
 def game_loop():
     global running
     global counter
@@ -104,6 +108,7 @@ def game_loop():
     global score
     global game_end
     global letters
+    pygame.mixer.music.play(-1)
     player = Bird()
     pipes = []
     score = 0
@@ -112,8 +117,10 @@ def game_loop():
     font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 80)
     text = font.render(f"{letter}", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH/2,120))
+    pygame.mixer.music.play()
     while running:
         if game_end:
+            pygame.mixer.music.stop()
             break
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -133,6 +140,7 @@ def game_loop():
             if pipe.x_location < 0 - pipe.width:
                 pipes.remove(pipe)
             if pipe.top_rect.colliderect(player.rectangle) or pipe.bottom_rect.colliderect(player.rectangle):
+                pygame.mixer.music.stop()
                 game_end = True
             if pipe.x_location <= 80 and pipe.past_bird == False:
                 pipe.past_bird = True
