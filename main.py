@@ -6,6 +6,9 @@ import string
 from pathlib import Path
 import os
 
+os.environ["SDL_AUDIODRIVER"] = "pulse"
+os.environ["PULSE_LATENCY_MSEC"] = "30"
+pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=512)
 pygame.init()
 
 def resource_path(filename):
@@ -16,11 +19,8 @@ def resource_path(filename):
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Flappy Bird')
 clock = pygame.time.Clock()
-os.environ["SDL_AUDIODRIVER"] = "pulse"
 running = True
-fps = clock.tick(60)
 bird_image = pygame.image.load(str(resource_path("flappy bird - bird.png"))).convert_alpha()
-music = pygame.mixer.music.load(resource_path('game_music.mp3'))
 counter = 0
 score = 0
 key_press = False
@@ -28,7 +28,11 @@ game_end = False
 keys = pygame.key.get_pressed()
 letters = list(string.ascii_uppercase)
 pygame.mixer.music.load(resource_path('game_music.mp3'))
-
+font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 50)
+font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 20)
+font3 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 70)
+font4 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 25)
+font5 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 80)
 
 
 class Bird(pygame.sprite.Sprite):
@@ -43,9 +47,11 @@ class Bird(pygame.sprite.Sprite):
         self.velocity += gravity
         self.rectangle.y += self.velocity
         if self.rectangle.top < 0:
+            pygame.mixer.music.stop()
             game_end = True
             self.rectangle.top = 0
         if self.rectangle.bottom > SCREEN_HEIGHT:
+            pygame.mixer.music.stop()
             game_end = True
 
 
@@ -68,15 +74,14 @@ class Pipe(pygame.sprite.Sprite):
 
     def update(self):
         self.x_location -= 3
+        self.bottom_rect.x = self.x_location
+        self.top_rect.x = self.x_location
         pygame.draw.rect(screen, self.color, self.bottom_rect)
         pygame.draw.rect(screen, self.color, self.top_rect)
-        self.top_rect.x = self.x_location
-        self.bottom_rect.x = self.x_location
 
 def start_screen():
+    global font, font2
     screen.fill((0, 187, 255))
-    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 50)
-    font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 20)
     text = font.render(f"Flappy Bird", True, (0, 0, 0))
     text2 = font2.render(f"press Enter to play", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
@@ -86,12 +91,11 @@ def start_screen():
     pygame.display.flip()
 
 def game_over_screen():
+    global font3, font4
     pygame.mixer.stop()
-    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 70)
-    font2 = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 25)
-    text = font.render(f"GAME OVER", True, (0, 0, 0))
-    text2 = font2.render(f"score: {score}", True, (0, 0, 0))
-    text3 = font2.render(f"press Enter to play again", True, (0, 0, 0))
+    text = font3.render(f"GAME OVER", True, (0, 0, 0))
+    text2 = font4.render(f"score: {score}", True, (0, 0, 0))
+    text3 = font4.render(f"press Enter to play again", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30))
     text2_rect = text2.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 60))
     text3_rect = text3.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 110))
@@ -114,14 +118,9 @@ def game_loop():
     score = 0
     player.jump()
     letter = random.choice(letters)
-    font = pygame.font.Font(resource_path("PressStart2P-Regular.ttf"), 80)
-    text = font.render(f"{letter}", True, (0, 0, 0))
+    text = font5.render(f"{letter}", True, (0, 0, 0))
     text_rect = text.get_rect(center=(SCREEN_WIDTH/2,120))
-    pygame.mixer.music.play()
     while running:
-        if game_end:
-            pygame.mixer.music.stop()
-            break
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -130,15 +129,14 @@ def game_loop():
                 if key_name == letter.lower():
                     player.jump()
                     letter = random.choice(letters)
-                    text = font.render(f"{letter}", False, (0, 0, 0))
+                    text = font5.render(f"{letter}", False, (0, 0, 0))
                     text_rect = text.get_rect(center=(random.randint(50, SCREEN_WIDTH - 50),random.randint(120, SCREEN_HEIGHT-120)))
         screen.fill((0, 187, 255))
         player.update()
         screen.blit(player.image, player.rectangle)
+        pipes = [pipe for pipe in pipes if pipe.x_location >= -pipe.width]
         for pipe in pipes:
             pipe.update()
-            if pipe.x_location < 0 - pipe.width:
-                pipes.remove(pipe)
             if pipe.top_rect.colliderect(player.rectangle) or pipe.bottom_rect.colliderect(player.rectangle):
                 pygame.mixer.music.stop()
                 game_end = True
@@ -147,6 +145,9 @@ def game_loop():
                 score += 1
         screen.blit(text, text_rect)
         pygame.display.flip()
+        if game_end:
+            pygame.mixer.music.stop()
+            break
         counter += 1
         if counter >= between:
             pipes.append(Pipe())
@@ -164,6 +165,7 @@ def main():
                 if event.key == pygame.K_RETURN:
                     key_press = True
         start_screen()
+        clock.tick(40)
     while True:
         restart = False
         key_press = False
@@ -177,5 +179,6 @@ def main():
                         restart = True
                         game_end = False
             game_over_screen()
+            clock.tick(40)
 
 main()
